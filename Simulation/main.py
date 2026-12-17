@@ -1,5 +1,6 @@
 # main.py
 
+import argparse
 import copy
 import json
 from pathlib import Path
@@ -177,11 +178,11 @@ def save_average_history(output_dir, average_history):
 
     print(f"Saved averaged history to: {output_path}")
 
-def make_run_output_dir(run_id):
-    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+def make_run_output_dir(run_id, *, runs_dir=None):
+    runs_dir = RUNS_DIR if runs_dir is None else Path(runs_dir)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_dir = RUNS_DIR / f"{run_id}_{timestamp}"
+    output_dir = runs_dir / f"{run_id}_{timestamp}"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     return output_dir
@@ -243,25 +244,31 @@ def run_single_simulation(
     rest_areas=None,
     scenarios=None,
     parking_avail_lookup_df=None,
-    show_progress=True
+    show_progress=True,
+    *,
+    config_dir=None,
+    input_dir=None,
 ):
+    config_dir = CONFIG_DIR if config_dir is None else Path(config_dir)
+    input_dir = INPUT_DIR if input_dir is None else Path(input_dir)
+
     if agent_sampling_params is None:
-        agent_sampling_params = load_json(CONFIG_DIR / "agent_sampling_params.json")
+        agent_sampling_params = load_json(config_dir / "agent_sampling_params.json")
 
     if activity_params is None:
-        activity_params = load_json(CONFIG_DIR / "activity_params.json")
+        activity_params = load_json(config_dir / "activity_params.json")
 
     if system_params is None:
-        system_params = load_json(CONFIG_DIR / "system_params.json")
+        system_params = load_json(config_dir / "system_params.json")
 
     if rest_areas is None:
-        rest_areas = load_json(INPUT_DIR / "rest_areas.json")
+        rest_areas = load_json(input_dir / "rest_areas.json")
 
     if scenarios is None:
-        scenarios = load_json(INPUT_DIR / "scenarios.json")
+        scenarios = load_json(input_dir / "scenarios.json")
 
     if parking_avail_lookup_df is None:
-        parking_avail_lookup_df = pd.read_csv(CONFIG_DIR / "parking_avail_lookup_values.csv")
+        parking_avail_lookup_df = pd.read_csv(config_dir / "parking_avail_lookup_values.csv")
 
     rest_area_id = run_config["rest_area_id"]
 
@@ -350,14 +357,13 @@ def make_iteration_run_config(base_run_config, iteration):
     return run_config
 
 
-def run_all_from_plan(run_plan):
-    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+def run_all_from_plan(run_plan, *, config_dir=None, input_dir=None, runs_dir=None):
 
     for base_run_config in run_plan["runs"]:
         run_id = base_run_config["run_id"]
         n_iterations = base_run_config.get("n_iterations", 1)
 
-        output_dir = make_run_output_dir(run_id)
+        output_dir = make_run_output_dir(run_id, runs_dir=runs_dir)
 
         save_run_config(
             output_dir=output_dir,
@@ -381,7 +387,9 @@ def run_all_from_plan(run_plan):
                 f"with seed {iteration_run_config.get('random_seed')}"
             )
 
-            history = run_single_simulation(iteration_run_config)
+            history = run_single_simulation(
+                iteration_run_config, config_dir=config_dir, input_dir=input_dir
+            )
 
             iteration_histories.append(history)
 
@@ -398,9 +406,24 @@ def run_all_from_plan(run_plan):
             average_history=average_history
         )
 
-def main():
-    run_plan = load_json(INPUT_DIR / "run_plan.json")
-    run_all_from_plan(run_plan)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Run a rest area simulation plan.")
+    parser.add_argument("--config-dir", type=Path, default=CONFIG_DIR)
+    parser.add_argument("--input-dir", type=Path, default=INPUT_DIR)
+    parser.add_argument("--run-plan", type=Path, help="Defaults to run_plan.json in the input folder.")
+    parser.add_argument("--output-dir", type=Path, default=RUNS_DIR)
+    args = parser.parse_args(argv)
+
+    plan_path = args.run_plan or args.input_dir / "run_plan.json"
+    try:
+        run_all_from_plan(
+            load_json(plan_path),
+            config_dir=args.config_dir,
+            input_dir=args.input_dir,
+            runs_dir=args.output_dir,
+        )
+    except FileNotFoundError as exc:
+        parser.exit(1, f"Missing file or directory: {exc.filename}\n")
 
 
 if __name__ == "__main__":
