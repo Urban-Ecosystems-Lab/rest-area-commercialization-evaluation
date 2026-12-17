@@ -1,4 +1,4 @@
-# Rest area simulation
+# Rest Area Commercialization Evaluation
 
 Python source for demand estimation, activity-based simulation, system dynamics, and public finance. This repository is the home for future simulation research.
 
