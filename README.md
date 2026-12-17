@@ -2,6 +2,17 @@
 
 Python source for demand estimation, activity-based simulation, system dynamics, and public finance. This repository is the home for future simulation research.
 
+## Try the demo
+
+From the repository root:
+
+```sh
+python -m pip install -r requirements.txt
+python -m Simulation.main --config-dir examples/demo/config --input-dir examples/demo/input --output-dir runs
+```
+
+The demo runs one illustrative facility with a convenience store. It uses adapted model settings and an illustrative parking lookup. Treat the results as a demonstration of the software. The run writes its configuration and histories under `runs/demo_*`.
+
 ## Run with existing study inputs
 
 Install the runtime dependencies with `python -m pip install -r requirements.txt`. From this checkout, point the runner to the existing files:

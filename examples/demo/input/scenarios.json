@@ -1,0 +1,39 @@
+{
+  "convenience_store": {
+    "scope_default": "facility",
+    "facility_effects": {
+      "convenience_store_available": true,
+      "capture_rate_bonuses": [
+        {
+          "source": "convenience_store",
+          "agent_type": "passenger",
+          "base_bonus": 0.0766,
+          "required_activities": [
+            "convenience_store"
+          ]
+        },
+        {
+          "source": "convenience_store",
+          "agent_type": "truck",
+          "base_bonus": 0.0766,
+          "required_activities": [
+            "convenience_store"
+          ]
+        }
+      ],
+      "activity_need_targets": {
+        "passenger": {
+          "eat_drink": {
+            "target_probability": 0.19
+          }
+        },
+        "truck": {
+          "eat_drink": {
+            "target_probability": 0.11
+          }
+        }
+      }
+    },
+    "rest_area_effects": {}
+  }
+}
