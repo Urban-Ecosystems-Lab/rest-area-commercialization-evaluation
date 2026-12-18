@@ -44,9 +44,9 @@ Use the [demo inputs](examples/demo/) as working examples for the file formats. 
 | Input | [`scenarios.json`](examples/demo/input/scenarios.json) | JSON object keyed by scenario ID. Entries specify the site or facility scope and the effects to apply. |
 | Input | [`run_plan.json`](examples/demo/input/run_plan.json) | JSON object with a `runs` array. Each run names a `run_id` and a `rest_area_id`. It can also specify simulation days, seed, iterations, scheduled scenarios, financial assumptions, and output options. Scheduled scenarios reference IDs from `scenarios.json` and, where applicable, facility IDs from the selected site. |
 
-## Run your own cases
+## Run a custom case
 
-Point the runner at the folders holding your configuration and input files:
+The runner accepts paths to the configuration and input folders.
 
 ```sh
 python -m Simulation.main \
