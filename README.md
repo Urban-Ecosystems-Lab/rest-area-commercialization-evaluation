@@ -1,7 +1,7 @@
-# Rest area simulation
+# Rest Area Commercialization Evaluation · SPR 804 snapshot
 
-Python source for demand estimation, activity-based simulation, system dynamics, and public finance. This repository is the home for future simulation research.
+This snapshot preserves the simulation source bundled with the Arizona Department of Transportation (ADOT) research project SPR 804, *Potential Revenue Generation Through the Commercialization of Arizona Rest Areas*. The framework combines demand estimation, agent- and activity-based simulation, parking and facility utilization, and public finance.
 
-Install the runtime dependencies with `python -m pip install -r requirements.txt`. From this checkout, import `Simulation.main` and supply run configuration, model parameters, site data, scenario definitions, and the parking lookup to `run_single_simulation`. The companion SPR-804 repository supplies the Arizona inputs and a run entry point.
+The [Arizona study repository](https://github.com/Urban-Ecosystems-Lab/spr-804-arizona-rest-areas-commercialization-evaluation) includes this model, the Arizona inputs, a run entry point, and the study analysis notebooks. The [current framework repository](https://github.com/Urban-Ecosystems-Lab/rest-area-commercialization-evaluation/tree/main) includes the latest documentation and a standalone demo.
 
-The `spr804-snapshot` tag identifies the source copied from the local SPR-804 working folder at the time of the split. Its correspondence to every published result still needs verification.
+The fixed study source is recorded at [commit `2e65646`](https://github.com/Urban-Ecosystems-Lab/rest-area-commercialization-evaluation/tree/2e65646bf279783f8ea6cbd705500e288e4b515e). This tagged revision uses the same simulation code and dependencies and updates the README.
