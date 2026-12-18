@@ -1,8 +1,6 @@
 # Rest Area Commercialization Evaluation
 
-This repository provides a reusable agent- and activity-based framework for evaluating commercial performance at highway rest areas. It was developed as part of ADOT research project SPR 804, *Potential Revenue Generation Through the Commercialization of Arizona Rest Areas*. The companion **SPR 804 Arizona Rest Areas Commercialization Evaluation** repository contains the Arizona study workflows and other project tasks, including benchmarking, site analysis, calibration, and scenario experiments.
-
-<!-- Add the public GitHub URL for SPR 804 Arizona Rest Areas Commercialization Evaluation when available. -->
+This repository provides a reusable agent- and activity-based framework for evaluating commercial performance at highway rest areas. It was developed as part of ADOT research project SPR 804, *Potential Revenue Generation Through the Commercialization of Arizona Rest Areas*. The companion [SPR 804 Arizona Rest Areas Commercialization Evaluation](https://github.com/Urban-Ecosystems-Lab/spr-804-arizona-rest-areas-commercialization-evaluation) repository contains the Arizona study workflows and other project tasks, including benchmarking, site analysis, calibration, and scenario experiments.
 
 ## How the model works
 
