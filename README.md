@@ -1,6 +1,8 @@
 # Rest Area Commercialization Evaluation
 
-This repository provides a reusable agent- and activity-based framework for evaluating commercial performance at highway rest areas. It was developed as part of ADOT research project SPR 804, *Potential Revenue Generation Through the Commercialization of Arizona Rest Areas*. The [companion project repository](../spr-804-arizona-rest-areas-commercialization-evaluation/) contains the Arizona study workflows and other project tasks, including benchmarking, site analysis, calibration, and scenario experiments.
+This repository provides a reusable agent- and activity-based framework for evaluating commercial performance at highway rest areas. It was developed as part of ADOT research project SPR 804, *Potential Revenue Generation Through the Commercialization of Arizona Rest Areas*. The companion **SPR 804 Arizona Rest Areas Commercialization Evaluation** repository contains the Arizona study workflows and other project tasks, including benchmarking, site analysis, calibration, and scenario experiments.
+
+<!-- Add the public GitHub URL for SPR 804 Arizona Rest Areas Commercialization Evaluation when available. -->
 
 ## How the model works
 
@@ -9,9 +11,15 @@ This repository provides a reusable agent- and activity-based framework for eval
 3. **Plan activities and simulate the stop.** Travelers receive activities, durations, and spending based on their needs and available services. The model simulates arrivals, parking, and departures to determine which planned activities are realized. It tracks parking and facility utilization by site and facility.
 4. **Track spending, public finance, and feedback.** The model aggregates realized consumer spending, estimates daily public revenue and costs, and updates the public budget. Parking and unmet-demand conditions can influence subsequent days. Scheduled scenarios can change commercial services, parking capacity, and other site conditions.
 
-The figure below shows the conceptual model used in the Arizona study. The capture-rate model used here was developed for Arizona rest areas. For a new setting, researchers can recalibrate it using local data or implement their own capture-rate model in [`Simulation/demand/capture_rate.py`](Simulation/demand/capture_rate.py) and wire it into the runner. The figure includes some study concepts, such as distance to the nearest major city, that the current runner does not use directly. The runner reports consumer spending and public revenue.
+The figure below shows the conceptual model used in the Arizona study.
 
 [![Overview of rest area demand, traveler behavior, parking feedback, and public finance](docs/model-architecture.png)](docs/model-architecture.png)
+
+## Parking feedback and behavioral equilibrium
+
+The framework accounts for how travelers respond to parking conditions. Demand that goes unmet on one visit can change when or whether travelers stop on a later trip. Travelers first arrive with a plan for their stop. A truck driver might plan to park for a meal and a rest, while a passenger might plan a short restroom stop. The model checks whether suitable parking is available when each vehicle arrives. When travelers cannot find parking that meets their needs, some or all of their planned activities may go unfulfilled. These missed stops contribute to a dissatisfaction memory. As it builds, some travelers who would have arrived during a busy period shift their arrival to a less crowded time. Others skip the rest area entirely. This feedback represents how expectations can change through prior experience or information shared among travelers.
+
+The simulation uses repeated warm-up iterations to let these travel patterns reach an equilibrium. As travelers adjust when and whether they stop, the share unable to find suitable parking can stabilize. The model treats stable losses and a sufficiently low truck loss rate as signs of behavioral equilibrium. Analysis begins once those conditions are met or the warm-up limit is reached. Both the warm-up limit and the analysis length are configurable.
 
 ## Try the demo
 
@@ -53,12 +61,76 @@ Use `--run-plan` to load a run plan from another location. The runner writes the
 
 Python callers can import `run_single_simulation` from `Simulation.main` and supply inputs in memory or point to folders with `config_dir` and `input_dir`. The core runs in daily time steps. Annual cash-flow projections, net present value, and large scenario sweeps use separate experiment workflows.
 
-## Source layout
+## Repository Structure
 
-| Path | Contents |
-|---|---|
-| [`Simulation/main.py`](Simulation/main.py) | Command-line runner and Python entry point |
-| [`Simulation/demand/`](Simulation/demand/) | Capture rate, demand, and arrival-time adjustment |
-| [`Simulation/abm/`](Simulation/abm/) | Traveler generation, activity planning, parking, and facility utilization |
-| [`Simulation/sd/`](Simulation/sd/) | Stock and flow logic |
-| [`Simulation/simulation/`](Simulation/simulation/) | Simulation engine, scenario management, and public finance |
+```text
+rest-area-commercialization-evaluation/
+├── docs/
+│   └── model-architecture.png
+├── examples/
+│   └── demo/
+│       ├── config/
+│       │   ├── activity_params.json
+│       │   ├── agent_sampling_params.json
+│       │   ├── parking_avail_lookup_values.csv
+│       │   └── system_params.json
+│       └── input/
+│           ├── rest_areas.json
+│           ├── run_plan.json
+│           └── scenarios.json
+├── Simulation/
+│   ├── abm/
+│   │   ├── __init__.py
+│   │   ├── abm_model.py
+│   │   ├── activity_assignment.py
+│   │   ├── activity_load_simulator.py
+│   │   ├── characteristic_assignment.py
+│   │   ├── facility_traffic_simulator.py
+│   │   ├── population_generation.py
+│   │   └── sampling.py
+│   ├── demand/
+│   │   ├── __init__.py
+│   │   ├── capture_rate.py
+│   │   ├── demand_generation.py
+│   │   ├── entry_time_and_unsatisfied_demand.py
+│   │   ├── entry_time_sampler.py
+│   │   └── serviceQ_model.py
+│   ├── sd/
+│   │   ├── __init__.py
+│   │   ├── flow.py
+│   │   ├── flow_functions.py
+│   │   ├── sd_model.py
+│   │   └── stock.py
+│   ├── simulation/
+│   │   ├── __init__.py
+│   │   ├── engine.py
+│   │   ├── public_finance_model.py
+│   │   ├── revenue_capture.py
+│   │   └── scenario_manager.py
+│   └── main.py
+├── README.md
+└── requirements.txt
+```
+
+### Main modules
+
+- [`Simulation/main.py`](Simulation/main.py) runs individual simulations and batches from a run plan.
+- [`Simulation/demand/`](Simulation/demand/) estimates stopping demand and models vehicle arrivals and unmet demand.
+- [`Simulation/abm/`](Simulation/abm/) generates travelers and simulates activity planning, parking, and facility use.
+- [`Simulation/sd/`](Simulation/sd/) defines the stock and flow logic.
+- [`Simulation/simulation/`](Simulation/simulation/) coordinates scenarios, daily simulation, and public finance.
+
+## Adapting the model for other studies
+
+The framework and its capture-rate model were developed for Arizona rest areas. The framework can be used in other locations with different baseline stopping rates, coefficients that describe how stopping responds to local conditions, or a different capture-rate formulation. The current formulation is in [`Simulation/demand/capture_rate.py`](Simulation/demand/capture_rate.py).
+
+The activity model can also incorporate additional activities and commercial amenities. New traveler characteristics can be represented alongside rules for how those characteristics affect the activities travelers choose, how long they stay, and what they spend.
+
+
+## Contact
+
+For questions or feedback regarding the simulation framework, contact [shamshiripour@arizona.edu](mailto:shamshiripour@arizona.edu) or [danialchekani@arizona.edu](mailto:danialchekani@arizona.edu).
+
+## Acknowledgements
+
+This framework was funded by and developed for Arizona Department of Transportation research project SPR 804, *Potential Revenue Generation Through the Commercialization of Arizona Rest Areas*.
